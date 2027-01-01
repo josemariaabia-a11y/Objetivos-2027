@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Objetivos 2027</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a30;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --muted: #94a3b8;
+      --text: #f8fafc;
+      --empty: rgba(255, 255, 255, 0.025);
+      --ok-bg: rgba(16, 185, 129, 0.24);
+      --ok-border: #10b981;
+      --ok-text: #a7f3d0;
+      --bad-bg: rgba(244, 63, 94, 0.24);
+      --bad-border: #f43f5e;
+      --bad-text: #fecdd3;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 8px 88px;
+    }
+
+    .month {
+      margin-bottom: 22px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--card-border);
+      overflow: clip;
+    }
+
+    .month-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      background: var(--month-grad, linear-gradient(90deg, #2563eb, #7c3aed));
+    }
+
+    .weekdays,
+    .weeks {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 3px;
+      padding: 6px;
+    }
+
+    @media (min-width: 640px) {
+      main {
+        padding: 18px 16px 96px;
+      }
+      .weekdays,
+      .weeks {
+        gap: 8px;
+        padding: 10px;
+      }
+    }
+
+    .weekdays {
+      padding-bottom: 0;
+    }
+
+    .weekday {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .weekday .full {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .weekday .short {
+        display: none;
+      }
+      .weekday .full {
+        display: inline;
+      }
+    }
+
+    .day {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 10
