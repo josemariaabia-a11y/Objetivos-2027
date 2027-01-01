@@ -19,6 +19,23 @@
       --bad-bg: rgba(244, 63, 94, 0.24);
       --bad-border: #f43f5e;
       --bad-text: #fecdd3;
+      --slot-border: rgba(255, 255, 255, 0.12);
+      --slot-bg: rgba(255, 255, 255, 0.04);
+    }
+
+    body.high-contrast {
+      --bg: #05070d;
+      --card: #0c1324;
+      --card-border: rgba(255, 255, 255, 0.24);
+      --muted: #cbd5e1;
+      --ok-bg: rgba(0, 230, 118, 0.34);
+      --ok-border: #00e676;
+      --ok-text: #ffffff;
+      --bad-bg: rgba(255, 23, 68, 0.38);
+      --bad-border: #ff5252;
+      --bad-text: #ffffff;
+      --slot-border: rgba(255, 255, 255, 0.35);
+      --slot-bg: rgba(255, 255, 255, 0.08);
     }
 
     * {
@@ -35,10 +52,107 @@
       overflow-x: hidden;
     }
 
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+      background: rgba(11, 16, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .topbar-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-right: auto;
+      padding-left: 2px;
+    }
+
+    .tool-btn {
+      border: 1px solid var(--slot-border);
+      background: var(--slot-bg);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .tool-btn.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.2);
+      color: #bae6fd;
+    }
+
+    .streaks-panel {
+      display: none;
+      max-width: 960px;
+      margin: 10px auto 0;
+      padding: 0 8px;
+    }
+
+    .streaks-panel.open {
+      display: block;
+    }
+
+    .streaks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .streaks-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .streak-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 9px 10px;
+    }
+
+    .streak-head {
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .streak-metrics {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .streak-metrics strong {
+      color: var(--text);
+    }
+
     main {
       max-width: 960px;
       margin: 0 auto;
-      padding: 12px 8px 88px;
+      padding: 12px 8px 92px;
     }
 
     .month {
@@ -51,14 +165,14 @@
 
     .month-header {
       position: sticky;
-      top: 0;
+      top: 48px;
       z-index: 10;
-      padding: 10px 14px;
+      padding: 9px 14px;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.98rem;
       letter-spacing: 0.02em;
       color: #ffffff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
       background: var(--month-grad, linear-gradient(90deg, #2563eb, #7c3aed));
     }
 
@@ -72,7 +186,7 @@
 
     @media (min-width: 640px) {
       main {
-        padding: 18px 16px 96px;
+        padding: 16px 16px 96px;
       }
       .weekdays,
       .weeks {
@@ -125,7 +239,7 @@
 
     .day.today {
       border-color: #38bdf8;
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5);
     }
 
     .day-num {
@@ -147,12 +261,14 @@
     }
 
     .btn-slot {
+      position: relative;
+      overflow: hidden;
       width: 100%;
       aspect-ratio: 1 / 1;
       min-width: 0;
       border-radius: 7px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--slot-border);
+      background: var(--slot-bg);
       color: var(--text);
       font-size: clamp(0.68rem, 2.5vw, 0.92rem);
       font-weight: 800;
@@ -160,7 +276,13 @@
       place-items: center;
       padding: 0;
       cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
       transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    body.high-contrast .btn-slot {
+      border-width: 2px;
     }
 
     .btn-slot:active {
@@ -179,6 +301,20 @@
       color: var(--bad-text);
     }
 
+    /* Triángulo tipo comentario de Excel en esquina superior derecha */
+    .btn-slot[data-has-note="1"]::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 9px 9px 0;
+      border-color: transparent var(--note-color, #facc15) transparent transparent;
+      pointer-events: none;
+    }
+
     .fab-today {
       position: fixed;
       right: 16px;
@@ -194,15 +330,138 @@
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
       cursor: pointer;
     }
+
+    /* Modal de nota rápida */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #111931;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin: 0 0 10px;
+    }
+
+    .modal-textarea {
+      width: 100%;
+      min-height: 96px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #090e1c;
+      color: var(--text);
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      resize: vertical;
+    }
+
+    .color-row {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0 14px;
+      align-items: center;
+    }
+
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .color-swatch.selected {
+      border-color: #ffffff;
+      transform: scale(1.12);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-btn {
+      border: 1px solid var(--slot-border);
+      background: var(--slot-bg);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .modal-btn.primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    .modal-btn.danger {
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.45);
+    }
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <span class="topbar-title">Objetivos 2027</span>
+    <button class="tool-btn" id="btn-undo" type="button" disabled title="Deshacer último cambio">↩ Deshacer</button>
+    <button class="tool-btn" id="btn-streaks" type="button" aria-expanded="false">🔥 Rachas</button>
+    <button class="tool-btn" id="btn-contrast" type="button" aria-pressed="false">◐ Contraste</button>
+  </header>
+
+  <section class="streaks-panel" id="streaks-panel" aria-label="Rachas y récords">
+    <div class="streaks-grid" id="streaks-grid"></div>
+  </section>
+
   <main id="calendar"></main>
   <button class="fab-today" id="btn-today" type="button">Hoy</button>
 
+  <div class="modal-backdrop" id="note-modal" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
+    <div class="modal-card">
+      <h2 class="modal-title" id="note-modal-title">Nota</h2>
+      <textarea class="modal-textarea" id="note-text" placeholder="Escribe una nota rápida..."></textarea>
+      <div class="color-row" id="note-colors" aria-label="Color del triángulo de nota"></div>
+      <div class="modal-actions">
+        <button class="modal-btn danger" id="note-clear" type="button">Borrar</button>
+        <div style="display:flex;gap:8px;">
+          <button class="modal-btn" id="note-cancel" type="button">Cancelar</button>
+          <button class="modal-btn primary" id="note-save" type="button">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = "objetivos-2027";
+    const PREFS_KEY = "objetivos-2027-prefs";
     const YEAR = 2027;
+
+    const NOTE_COLORS = ["#facc15", "#38bdf8", "#f472b6", "#fb923c", "#a78bfa", "#ffffff"];
 
     const MONTHS = [
       { name: "Enero", grad: "linear-gradient(90deg, #0284c7, #3b82f6)" },
@@ -230,33 +489,61 @@
     ];
 
     const SLOTS = [
-      { id: "balance", neutral: "+/-", ok: "+", bad: "-" },
-      { id: "food", neutral: "🍽️", ok: "🍽️", bad: "🍽️" },
-      { id: "gym", neutral: "🏋️", ok: "🏋️", bad: "🏋️" },
-      { id: "atom", neutral: "⚛️", ok: "⚛️", bad: "⚛️" }
+      { id: "balance", label: "Balance", neutral: "+/-", ok: "+", bad: "-" },
+      { id: "food", label: "Comida", neutral: "🍽️", ok: "🍽️", bad: "🍽️" },
+      { id: "gym", label: "Gym", neutral: "🏋️", ok: "🏋️", bad: "🏋️" },
+      { id: "atom", label: "Átomo", neutral: "⚛️", ok: "⚛️", bad: "⚛️" }
     ];
 
     const CYCLE = ["none", "ok", "bad"];
+    const undoStack = [];
+    let activeNoteTarget = null;
+    let selectedNoteColor = NOTE_COLORS[0];
 
-    function loadState() {
+    function loadJSON(key, fallback) {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        return JSON.parse(localStorage.getItem(key)) ?? fallback;
       } catch {
-        return {};
+        return fallback;
       }
     }
 
-    function saveState(state) {
+    function saveJSON(key, value) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(key, JSON.stringify(value));
       } catch {
-        // Ignorar errores de cuota o modo restringido
+        // Ignorar errores de cuota
       }
+    }
+
+    function loadState() {
+      const raw = loadJSON(STORAGE_KEY, {});
+      if (!raw.days && !raw.notes) {
+        return { days: raw, notes: {} };
+      }
+      return { days: raw.days || {}, notes: raw.notes || {} };
+    }
+
+    function saveState(state) {
+      saveJSON(STORAGE_KEY, state);
     }
 
     function pad(n) {
       return String(n).padStart(2, "0");
     }
+
+    function getAllYearKeys() {
+      const keys = [];
+      for (let m = 0; m < 12; m++) {
+        const daysInMonth = new Date(YEAR, m + 1, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) {
+          keys.push(`${YEAR}-${pad(m + 1)}-${pad(d)}`);
+        }
+      }
+      return keys;
+    }
+
+    const ALL_KEYS = getAllYearKeys();
 
     function getTodayKey() {
       const now = new Date();
@@ -264,6 +551,122 @@
         return `${YEAR}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
       }
       return "2027-01-01";
+    }
+
+    function pushUndoSnapshot(state) {
+      undoStack.push(JSON.stringify(state));
+      if (undoStack.length > 40) undoStack.shift();
+      updateUndoButton();
+    }
+
+    function updateUndoButton() {
+      document.getElementById("btn-undo").disabled = undoStack.length === 0;
+    }
+
+    function getNoteEntry(notes, dateKey, slotId) {
+      const entry = notes?.[dateKey]?.[slotId];
+      if (!entry) return { text: "", color: NOTE_COLORS[0] };
+      if (typeof entry === "string") return { text: entry, color: NOTE_COLORS[0] };
+      return { text: entry.text || "", color: entry.color || NOTE_COLORS[0] };
+    }
+
+    function applySlotVisual(btn, slot, stateObj, dateKey) {
+      const current = stateObj.days?.[dateKey]?.[slot.id] || "none";
+      btn.dataset.state = current;
+      btn.textContent = current === "ok" ? slot.ok : current === "bad" ? slot.bad : slot.neutral;
+
+      const note = getNoteEntry(stateObj.notes, dateKey, slot.id);
+      const hasNote = note.text.trim().length > 0;
+      if (hasNote) {
+        btn.dataset.hasNote = "1";
+        btn.style.setProperty("--note-color", note.color);
+      } else {
+        delete btn.dataset.hasNote;
+        btn.style.removeProperty("--note-color");
+      }
+    }
+
+    function computeStreaks(days) {
+      const todayKey = getTodayKey();
+      const todayIdx = Math.max(0, ALL_KEYS.indexOf(todayKey));
+
+      return SLOTS.map((slot) => {
+        let best = 0;
+        let run = 0;
+        for (const key of ALL_KEYS) {
+          if (days?.[key]?.[slot.id] === "ok") {
+            run += 1;
+            if (run > best) best = run;
+          } else {
+            run = 0;
+          }
+        }
+
+        let current = 0;
+        for (let i = todayIdx; i >= 0; i--) {
+          if (days?.[ALL_KEYS[i]]?.[slot.id] === "ok") {
+            current += 1;
+          } else {
+            break;
+          }
+        }
+
+        return { slot, current, best };
+      });
+    }
+
+    function renderStreaks() {
+      const { days } = loadState();
+      const stats = computeStreaks(days);
+      const grid = document.getElementById("streaks-grid");
+      grid.innerHTML = "";
+
+      stats.forEach(({ slot, current, best }) => {
+        const card = document.createElement("div");
+        card.className = "streak-card";
+        card.innerHTML = `
+          <div class="streak-head">${slot.neutral} ${slot.label}</div>
+          <div class="streak-metrics">
+            <span>Actual: <strong>${current}d</strong></span>
+            <span>Récord: <strong>${best}d</strong></span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openNoteModal(dateKey, slot) {
+      const state = loadState();
+      const note = getNoteEntry(state.notes, dateKey, slot.id);
+      activeNoteTarget = { dateKey, slot };
+      selectedNoteColor = note.color || NOTE_COLORS[0];
+
+      document.getElementById("note-modal-title").textContent = `${dateKey} · ${slot.label}`;
+      document.getElementById("note-text").value = note.text;
+
+      const palette = document.getElementById("note-colors");
+      palette.innerHTML = "";
+      NOTE_COLORS.forEach((hex) => {
+        const sw = document.createElement("button");
+        sw.type = "button";
+        sw.className = "color-swatch" + (hex === selectedNoteColor ? " selected" : "");
+        sw.style.background = hex;
+        sw.setAttribute("aria-label", `Color ${hex}`);
+        sw.addEventListener("click", () => {
+          selectedNoteColor = hex;
+          palette.querySelectorAll(".color-swatch").forEach((el) => el.classList.remove("selected"));
+          sw.classList.add("selected");
+        });
+        palette.appendChild(sw);
+      });
+
+      document.getElementById("note-modal").classList.add("open");
+      document.getElementById("note-text").focus();
+    }
+
+    function closeNoteModal() {
+      document.getElementById("note-modal").classList.remove("open");
+      activeNoteTarget = null;
     }
 
     function render() {
@@ -296,7 +699,7 @@
         weeks.className = "weeks";
 
         const firstDay = new Date(YEAR, monthIndex, 1);
-        const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
+        const startOffset = (firstDay.getDay() + 6) % 7;
         const daysInMonth = new Date(YEAR, monthIndex + 1, 0).getDate();
 
         for (let i = 0; i < startOffset; i++) {
@@ -319,34 +722,64 @@
           const grid = document.createElement("div");
           grid.className = "grid-2x2";
 
-          const dayState = state[dateKey] || {};
-
           SLOTS.forEach((slot) => {
-            const current = dayState[slot.id] || "none";
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "btn-slot";
-            btn.dataset.state = current;
-            btn.textContent = current === "ok" ? slot.ok : current === "bad" ? slot.bad : slot.neutral;
+            btn.dataset.date = dateKey;
+            btn.dataset.slot = slot.id;
+            applySlotVisual(btn, slot, state, dateKey);
+
+            let pressTimer = null;
+            let longPressed = false;
+
+            const startPress = () => {
+              longPressed = false;
+              pressTimer = setTimeout(() => {
+                longPressed = true;
+                openNoteModal(dateKey, slot);
+              }, 450);
+            };
+
+            const cancelPress = () => {
+              if (pressTimer) {
+                clearTimeout(pressTimer);
+                pressTimer = null;
+              }
+            };
+
+            btn.addEventListener("pointerdown", startPress);
+            btn.addEventListener("pointerup", cancelPress);
+            btn.addEventListener("pointerleave", cancelPress);
+            btn.addEventListener("pointercancel", cancelPress);
+            btn.addEventListener("contextmenu", (e) => {
+              e.preventDefault();
+              cancelPress();
+              openNoteModal(dateKey, slot);
+            });
 
             btn.addEventListener("click", () => {
+              if (longPressed) {
+                longPressed = false;
+                return;
+              }
               const latest = loadState();
-              const prev = (latest[dateKey] && latest[dateKey][slot.id]) || "none";
+              pushUndoSnapshot(latest);
+
+              const prev = latest.days?.[dateKey]?.[slot.id] || "none";
               const next = CYCLE[(CYCLE.indexOf(prev) + 1) % CYCLE.length];
 
-              if (!latest[dateKey]) latest[dateKey] = {};
+              if (!latest.days[dateKey]) latest.days[dateKey] = {};
               if (next === "none") {
-                delete latest[dateKey][slot.id];
-                if (Object.keys(latest[dateKey]).length === 0) {
-                  delete latest[dateKey];
-                }
+                delete latest.days[dateKey][slot.id];
+                if (Object.keys(latest.days[dateKey]).length === 0) delete latest.days[dateKey];
               } else {
-                latest[dateKey][slot.id] = next;
+                latest.days[dateKey][slot.id] = next;
               }
-              saveState(latest);
 
-              btn.dataset.state = next;
-              btn.textContent = next === "ok" ? slot.ok : next === "bad" ? slot.bad : slot.neutral;
+              saveState(latest);
+              applySlotVisual(btn, slot, latest, dateKey);
+              renderStreaks();
             });
 
             grid.appendChild(btn);
@@ -367,7 +800,73 @@
         section.appendChild(weeks);
         container.appendChild(section);
       });
+
+      renderStreaks();
     }
+
+    // Preferencias iniciales
+    const prefs = loadJSON(PREFS_KEY, { highContrast: false });
+    if (prefs.highContrast) {
+      document.body.classList.add("high-contrast");
+      const btn = document.getElementById("btn-contrast");
+      btn.classList.add("active");
+      btn.setAttribute("aria-pressed", "true");
+    }
+
+    document.getElementById("btn-undo").addEventListener("click", () => {
+      const prevJSON = undoStack.pop();
+      updateUndoButton();
+      if (!prevJSON) return;
+      const restored = JSON.parse(prevJSON);
+      saveState(restored);
+      render();
+    });
+
+    document.getElementById("btn-streaks").addEventListener("click", (e) => {
+      const panel = document.getElementById("streaks-panel");
+      const open = panel.classList.toggle("open");
+      e.currentTarget.classList.toggle("active", open);
+      e.currentTarget.setAttribute("aria-expanded", String(open));
+      if (open) renderStreaks();
+    });
+
+    document.getElementById("btn-contrast").addEventListener("click", (e) => {
+      const enabled = document.body.classList.toggle("high-contrast");
+      e.currentTarget.classList.toggle("active", enabled);
+      e.currentTarget.setAttribute("aria-pressed", String(enabled));
+      saveJSON(PREFS_KEY, { highContrast: enabled });
+    });
+
+    document.getElementById("note-save").addEventListener("click", () => {
+      if (!activeNoteTarget) return;
+      const { dateKey, slot } = activeNoteTarget;
+      const text = document.getElementById("note-text").value;
+      const latest = loadState();
+      pushUndoSnapshot(latest);
+
+      if (!latest.notes[dateKey]) latest.notes[dateKey] = {};
+      if (text.trim().length === 0) {
+        delete latest.notes[dateKey][slot.id];
+        if (Object.keys(latest.notes[dateKey]).length === 0) delete latest.notes[dateKey];
+      } else {
+        latest.notes[dateKey][slot.id] = { text, color: selectedNoteColor };
+      }
+
+      saveState(latest);
+      const btn = document.querySelector(`.btn-slot[data-date="${dateKey}"][data-slot="${slot.id}"]`);
+      if (btn) applySlotVisual(btn, slot, latest, dateKey);
+      closeNoteModal();
+    });
+
+    document.getElementById("note-clear").addEventListener("click", () => {
+      document.getElementById("note-text").value = "";
+      document.getElementById("note-save").click();
+    });
+
+    document.getElementById("note-cancel").addEventListener("click", closeNoteModal);
+    document.getElementById("note-modal").addEventListener("click", (e) => {
+      if (e.target.id === "note-modal") closeNoteModal();
+    });
 
     document.getElementById("btn-today").addEventListener("click", () => {
       const target = document.querySelector(`.day[data-date="${getTodayKey()}"]`);
