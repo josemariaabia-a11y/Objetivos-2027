@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <title>Objetivos 2027</title>
+  <link rel="icon" type="image/jpeg" href="icon.jpg" />
+  <link rel="apple-touch-icon" type="image/jpeg" href="icon.jpg" />
   <style>
     :root {
       --bg: #0b1020;
@@ -167,13 +169,38 @@
       position: sticky;
       top: 48px;
       z-index: 10;
+      width: 100%;
+      border: 0;
       padding: 9px 14px;
+      font-family: inherit;
       font-weight: 800;
       font-size: 0.98rem;
       letter-spacing: 0.02em;
       color: #ffffff;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
       background: var(--month-grad, linear-gradient(90deg, #2563eb, #7c3aed));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .month-chevron {
+      font-size: 0.85rem;
+      transition: transform 0.2s ease;
+    }
+
+    .month.collapsed .month-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .month-body {
+      display: block;
+    }
+
+    .month.collapsed .month-body {
+      display: none;
     }
 
     .weekdays,
@@ -301,7 +328,6 @@
       color: var(--bad-text);
     }
 
-    /* Triángulo tipo comentario de Excel en esquina superior derecha */
     .btn-slot[data-has-note="1"]::after {
       content: "";
       position: absolute;
@@ -331,7 +357,6 @@
       cursor: pointer;
     }
 
-    /* Modal de nota rápida */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -430,6 +455,7 @@
   <header class="topbar">
     <span class="topbar-title">Objetivos 2027</span>
     <button class="tool-btn" id="btn-undo" type="button" disabled title="Deshacer último cambio">↩ Deshacer</button>
+    <button class="tool-btn" id="btn-collapse-all" type="button" aria-pressed="false">⊟ Colapsar todo</button>
     <button class="tool-btn" id="btn-streaks" type="button" aria-expanded="false">🔥 Rachas</button>
     <button class="tool-btn" id="btn-contrast" type="button" aria-pressed="false">◐ Contraste</button>
   </header>
@@ -489,10 +515,10 @@
     ];
 
     const SLOTS = [
-      { id: "balance", label: "Balance", neutral: "+/-", ok: "+", bad: "-" },
+      { id: "balance", label: "Mood", neutral: "+/-", ok: "+", bad: "-" },
       { id: "food", label: "Comida", neutral: "🍽️", ok: "🍽️", bad: "🍽️" },
       { id: "gym", label: "Gym", neutral: "🏋️", ok: "🏋️", bad: "🏋️" },
-      { id: "atom", label: "Átomo", neutral: "⚛️", ok: "⚛️", bad: "⚛️" }
+      { id: "atom", label: "Balance", neutral: "⚛️", ok: "⚛️", bad: "⚛️" }
     ];
 
     const CYCLE = ["none", "ok", "bad"];
@@ -514,6 +540,18 @@
       } catch {
         // Ignorar errores de cuota
       }
+    }
+
+    function loadPrefs() {
+      const p = loadJSON(PREFS_KEY, {});
+      return {
+        highContrast: Boolean(p.highContrast),
+        collapsedMonths: Array.isArray(p.collapsedMonths) ? p.collapsedMonths : []
+      };
+    }
+
+    function savePrefs(prefs) {
+      saveJSON(PREFS_KEY, prefs);
     }
 
     function loadState() {
@@ -669,21 +707,72 @@
       activeNoteTarget = null;
     }
 
+    function syncCollapseAllButton(collapsedMonths) {
+      const btn = document.getElementById("btn-collapse-all");
+      const allCollapsed = collapsedMonths.length === MONTHS.length;
+      btn.textContent = allCollapsed ? "⊞ Expandir todo" : "⊟ Colapsar todo";
+      btn.classList.toggle("active", allCollapsed);
+      btn.setAttribute("aria-pressed", String(allCollapsed));
+    }
+
+    function setMonthCollapsed(monthIndex, collapsed) {
+      const prefs = loadPrefs();
+      const set = new Set(prefs.collapsedMonths);
+      if (collapsed) set.add(monthIndex);
+      else set.delete(monthIndex);
+      prefs.collapsedMonths = [...set];
+      savePrefs(prefs);
+
+      const section = document.querySelector(`.month[data-month="${monthIndex}"]`);
+      if (section) {
+        section.classList.toggle("collapsed", collapsed);
+        const btn = section.querySelector(".month-header");
+        if (btn) btn.setAttribute("aria-expanded", String(!collapsed));
+      }
+      syncCollapseAllButton(prefs.collapsedMonths);
+    }
+
+    function setAllMonthsCollapsed(collapsed) {
+      const prefs = loadPrefs();
+      prefs.collapsedMonths = collapsed ? MONTHS.map((_, idx) => idx) : [];
+      savePrefs(prefs);
+
+      document.querySelectorAll(".month").forEach((section) => {
+        section.classList.toggle("collapsed", collapsed);
+        const btn = section.querySelector(".month-header");
+        if (btn) btn.setAttribute("aria-expanded", String(!collapsed));
+      });
+      syncCollapseAllButton(prefs.collapsedMonths);
+    }
+
     function render() {
       const state = loadState();
+      const prefs = loadPrefs();
+      const collapsedSet = new Set(prefs.collapsedMonths);
       const todayKey = getTodayKey();
       const container = document.getElementById("calendar");
       container.innerHTML = "";
 
       MONTHS.forEach((monthInfo, monthIndex) => {
+        const isCollapsed = collapsedSet.has(monthIndex);
         const section = document.createElement("section");
-        section.className = "month";
+        section.className = "month" + (isCollapsed ? " collapsed" : "");
+        section.dataset.month = String(monthIndex);
         section.style.setProperty("--month-grad", monthInfo.grad);
 
-        const header = document.createElement("div");
+        const header = document.createElement("button");
+        header.type = "button";
         header.className = "month-header";
-        header.textContent = `${monthInfo.name} ${YEAR}`;
+        header.setAttribute("aria-expanded", String(!isCollapsed));
+        header.innerHTML = `<span>${monthInfo.name} ${YEAR}</span><span class="month-chevron" aria-hidden="true">▾</span>`;
+        header.addEventListener("click", () => {
+          const nextCollapsed = !section.classList.contains("collapsed");
+          setMonthCollapsed(monthIndex, nextCollapsed);
+        });
         section.appendChild(header);
+
+        const body = document.createElement("div");
+        body.className = "month-body";
 
         const weekdays = document.createElement("div");
         weekdays.className = "weekdays";
@@ -693,7 +782,7 @@
           el.innerHTML = `<span class="short">${shortLabel}</span><span class="full">${fullLabel}</span>`;
           weekdays.appendChild(el);
         });
-        section.appendChild(weekdays);
+        body.appendChild(weekdays);
 
         const weeks = document.createElement("div");
         weeks.className = "weeks";
@@ -797,16 +886,17 @@
           weeks.appendChild(empty);
         }
 
-        section.appendChild(weeks);
+        body.appendChild(weeks);
+        section.appendChild(body);
         container.appendChild(section);
       });
 
+      syncCollapseAllButton(prefs.collapsedMonths);
       renderStreaks();
     }
 
-    // Preferencias iniciales
-    const prefs = loadJSON(PREFS_KEY, { highContrast: false });
-    if (prefs.highContrast) {
+    const initialPrefs = loadPrefs();
+    if (initialPrefs.highContrast) {
       document.body.classList.add("high-contrast");
       const btn = document.getElementById("btn-contrast");
       btn.classList.add("active");
@@ -822,6 +912,12 @@
       render();
     });
 
+    document.getElementById("btn-collapse-all").addEventListener("click", () => {
+      const prefs = loadPrefs();
+      const allCollapsed = prefs.collapsedMonths.length === MONTHS.length;
+      setAllMonthsCollapsed(!allCollapsed);
+    });
+
     document.getElementById("btn-streaks").addEventListener("click", (e) => {
       const panel = document.getElementById("streaks-panel");
       const open = panel.classList.toggle("open");
@@ -834,7 +930,9 @@
       const enabled = document.body.classList.toggle("high-contrast");
       e.currentTarget.classList.toggle("active", enabled);
       e.currentTarget.setAttribute("aria-pressed", String(enabled));
-      saveJSON(PREFS_KEY, { highContrast: enabled });
+      const prefs = loadPrefs();
+      prefs.highContrast = enabled;
+      savePrefs(prefs);
     });
 
     document.getElementById("note-save").addEventListener("click", () => {
@@ -869,7 +967,10 @@
     });
 
     document.getElementById("btn-today").addEventListener("click", () => {
-      const target = document.querySelector(`.day[data-date="${getTodayKey()}"]`);
+      const todayKey = getTodayKey();
+      const monthIndex = Number(todayKey.slice(5, 7)) - 1;
+      setMonthCollapsed(monthIndex, false);
+      const target = document.querySelector(`.day[data-date="${todayKey}"]`);
       if (target) {
         target.scrollIntoView({ behavior: "smooth", block: "center" });
       }
