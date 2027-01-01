@@ -109,4 +109,274 @@
     .day {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 10
+      border-radius: 10px;
+      padding: 4px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .day.empty {
+      background: var(--empty);
+      border-color: transparent;
+      min-height: 64px;
+    }
+
+    .day.today {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+
+    .day-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #cbd5e1;
+      padding: 1px 2px;
+    }
+
+    .day.today .day-num {
+      color: #7dd3fc;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3px;
+    }
+
+    .btn-slot {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      min-width: 0;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: clamp(0.68rem, 2.5vw, 0.92rem);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-slot:active {
+      transform: scale(0.88);
+    }
+
+    .btn-slot[data-state="ok"] {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .btn-slot[data-state="bad"] {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .fab-today {
+      position: fixed;
+      right: 16px;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 30;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #0b1020;
+      background: linear-gradient(135deg, #38bdf8, #a78bfa);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main id="calendar"></main>
+  <button class="fab-today" id="btn-today" type="button">Hoy</button>
+
+  <script>
+    const STORAGE_KEY = "objetivos-2027";
+    const YEAR = 2027;
+
+    const MONTHS = [
+      { name: "Enero", grad: "linear-gradient(90deg, #0284c7, #3b82f6)" },
+      { name: "Febrero", grad: "linear-gradient(90deg, #7c3aed, #ec4899)" },
+      { name: "Marzo", grad: "linear-gradient(90deg, #059669, #10b981)" },
+      { name: "Abril", grad: "linear-gradient(90deg, #16a34a, #84cc16)" },
+      { name: "Mayo", grad: "linear-gradient(90deg, #d97706, #f59e0b)" },
+      { name: "Junio", grad: "linear-gradient(90deg, #ea580c, #f43f5e)" },
+      { name: "Julio", grad: "linear-gradient(90deg, #e11d48, #fb7185)" },
+      { name: "Agosto", grad: "linear-gradient(90deg, #9333ea, #c084fc)" },
+      { name: "Septiembre", grad: "linear-gradient(90deg, #0d9488, #2dd4bf)" },
+      { name: "Octubre", grad: "linear-gradient(90deg, #b45309, #fb923c)" },
+      { name: "Noviembre", grad: "linear-gradient(90deg, #4f46e5, #818cf8)" },
+      { name: "Diciembre", grad: "linear-gradient(90deg, #0369a1, #14b8a6)" }
+    ];
+
+    const DAYS_HEADER = [
+      ["L", "Lun"],
+      ["M", "Mar"],
+      ["X", "Mié"],
+      ["J", "Jue"],
+      ["V", "Vie"],
+      ["S", "Sáb"],
+      ["D", "Dom"]
+    ];
+
+    const SLOTS = [
+      { id: "balance", neutral: "+/-", ok: "+", bad: "-" },
+      { id: "food", neutral: "🍽️", ok: "🍽️", bad: "🍽️" },
+      { id: "gym", neutral: "🏋️", ok: "🏋️", bad: "🏋️" },
+      { id: "atom", neutral: "⚛️", ok: "⚛️", bad: "⚛️" }
+    ];
+
+    const CYCLE = ["none", "ok", "bad"];
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveState(state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Ignorar errores de cuota o modo restringido
+      }
+    }
+
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      if (now.getFullYear() === YEAR) {
+        return `${YEAR}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      }
+      return "2027-01-01";
+    }
+
+    function render() {
+      const state = loadState();
+      const todayKey = getTodayKey();
+      const container = document.getElementById("calendar");
+      container.innerHTML = "";
+
+      MONTHS.forEach((monthInfo, monthIndex) => {
+        const section = document.createElement("section");
+        section.className = "month";
+        section.style.setProperty("--month-grad", monthInfo.grad);
+
+        const header = document.createElement("div");
+        header.className = "month-header";
+        header.textContent = `${monthInfo.name} ${YEAR}`;
+        section.appendChild(header);
+
+        const weekdays = document.createElement("div");
+        weekdays.className = "weekdays";
+        DAYS_HEADER.forEach(([shortLabel, fullLabel]) => {
+          const el = document.createElement("div");
+          el.className = "weekday";
+          el.innerHTML = `<span class="short">${shortLabel}</span><span class="full">${fullLabel}</span>`;
+          weekdays.appendChild(el);
+        });
+        section.appendChild(weekdays);
+
+        const weeks = document.createElement("div");
+        weeks.className = "weeks";
+
+        const firstDay = new Date(YEAR, monthIndex, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
+        const daysInMonth = new Date(YEAR, monthIndex + 1, 0).getDate();
+
+        for (let i = 0; i < startOffset; i++) {
+          const empty = document.createElement("div");
+          empty.className = "day empty";
+          weeks.appendChild(empty);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateKey = `${YEAR}-${pad(monthIndex + 1)}-${pad(day)}`;
+          const dayEl = document.createElement("div");
+          dayEl.className = "day" + (dateKey === todayKey ? " today" : "");
+          dayEl.dataset.date = dateKey;
+
+          const numEl = document.createElement("div");
+          numEl.className = "day-num";
+          numEl.textContent = day;
+          dayEl.appendChild(numEl);
+
+          const grid = document.createElement("div");
+          grid.className = "grid-2x2";
+
+          const dayState = state[dateKey] || {};
+
+          SLOTS.forEach((slot) => {
+            const current = dayState[slot.id] || "none";
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn-slot";
+            btn.dataset.state = current;
+            btn.textContent = current === "ok" ? slot.ok : current === "bad" ? slot.bad : slot.neutral;
+
+            btn.addEventListener("click", () => {
+              const latest = loadState();
+              const prev = (latest[dateKey] && latest[dateKey][slot.id]) || "none";
+              const next = CYCLE[(CYCLE.indexOf(prev) + 1) % CYCLE.length];
+
+              if (!latest[dateKey]) latest[dateKey] = {};
+              if (next === "none") {
+                delete latest[dateKey][slot.id];
+                if (Object.keys(latest[dateKey]).length === 0) {
+                  delete latest[dateKey];
+                }
+              } else {
+                latest[dateKey][slot.id] = next;
+              }
+              saveState(latest);
+
+              btn.dataset.state = next;
+              btn.textContent = next === "ok" ? slot.ok : next === "bad" ? slot.bad : slot.neutral;
+            });
+
+            grid.appendChild(btn);
+          });
+
+          dayEl.appendChild(grid);
+          weeks.appendChild(dayEl);
+        }
+
+        const totalCells = startOffset + daysInMonth;
+        const trailing = (7 - (totalCells % 7)) % 7;
+        for (let i = 0; i < trailing; i++) {
+          const empty = document.createElement("div");
+          empty.className = "day empty";
+          weeks.appendChild(empty);
+        }
+
+        section.appendChild(weeks);
+        container.appendChild(section);
+      });
+    }
+
+    document.getElementById("btn-today").addEventListener("click", () => {
+      const target = document.querySelector(`.day[data-date="${getTodayKey()}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
